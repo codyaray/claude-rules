@@ -1,6 +1,6 @@
 // Copy the standard setup (base/) and the shared rules, bundles and kits a project uses into it, or check them for drift.
 //   node sync.mjs <project dir> [--check]
-// CLAUDE_RULES_SOURCE overrides the manifest's source, to try a branch of this repo before it merges.
+// DEV_KIT_SOURCE overrides the manifest's source, to try a branch of this repo before it merges.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -16,7 +16,7 @@ if (!existsSync(manifestPath)) {
   process.exit(2);
 }
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-const configured = process.env.CLAUDE_RULES_SOURCE ?? manifest.source;
+const configured = process.env.DEV_KIT_SOURCE ?? manifest.source;
 const source = configured ? resolve(configured.replace(/^~/, homedir())) : root;
 const rulesDir = join(".claude", "rules");
 
