@@ -1,0 +1,10 @@
+{
+  "worktree": {
+    "teardown": [
+      "git checkout --detach",
+      "node scripts/worktree-teardown.ts --apply || true",
+      "node scripts/prune-branches.ts --apply --mine || true",
+      "git -C \"$PASEO_SOURCE_CHECKOUT_PATH\" worktree prune"
+    ]
+  }
+}

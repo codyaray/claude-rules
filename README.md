@@ -37,3 +37,6 @@ Write it with no project names in it. If it needs project facts (a command, a pa
 ```
 node --test tests/*.test.mjs
 ```
+
+## This repo
+dev-kit takes its own standard setup (`.claude/shared-rules.json`), so the root `scripts/`, `.github/workflows/auto-merge.yml`, `paseo.json` and `.claude/rules/` hold copies of what is under `base/` and `rules/`. Edit the source, then run `node scripts/sync.mjs .`.

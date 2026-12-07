@@ -1,0 +1,4 @@
+.env
+.env.*
+.claude/worktrees/
+.claude/settings.local.json
