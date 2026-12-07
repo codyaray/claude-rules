@@ -23,6 +23,8 @@ test("a project with an empty manifest gets the cleanup scripts and teardown", (
   assert.equal(sync(dir).status, 0);
   assert.ok(existsSync(join(dir, "scripts", "prune-branches.ts")));
   assert.ok(existsSync(join(dir, "scripts", "worktree-teardown.ts")));
+  assert.ok(existsSync(join(dir, "scripts", "github-config.ts")));
+  assert.ok(existsSync(join(dir, ".github", "workflows", "auto-merge.yml")));
   assert.ok(read(dir).worktree.teardown.length > 0);
   assert.equal(sync(dir, "--check").status, 0);
 });

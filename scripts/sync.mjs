@@ -41,21 +41,23 @@ for (const bundle of manifest.bundles ?? []) {
   for (const f of readdirSync(dir)) take(join(dir, f), join(rulesDir, f));
 }
 
-// Every project gets these, listed or not: worktree and branch cleanup on archive.
-for (const f of readdirSync(join(source, "base", "scripts"))) take(join(source, "base", "scripts", f), join("scripts", f));
-
-// A kit is a set of files, laid out as they sit in the project.
+// base/ (every project) and each kit are sets of files, laid out as they sit in the project.
+function takeTree(dir, skip = []) {
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const from = join(entry.parentPath, entry.name);
+    const to = relative(dir, from);
+    if (!skip.includes(to)) take(from, to);
+  }
+}
+takeTree(join(source, "base"), ["paseo.json"]);
 for (const kit of manifest.kits ?? []) {
   const dir = join(source, "kits", kit);
   if (!existsSync(dir)) {
     console.error(`Unknown kit: ${kit}`);
     process.exit(2);
   }
-  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    const from = join(entry.parentPath, entry.name);
-    take(from, relative(dir, from));
-  }
+  takeTree(dir);
 }
 
 // paseo.json is shared in part: the teardown is standard, the setup (env files, install) is the project's.

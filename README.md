@@ -4,6 +4,7 @@ What every project shares: a standard setup, rules for Claude Code, and optional
 
 ## Layers
 0. **Standard setup** (`base/`): copied into every project that has a manifest. Archiving a Paseo worktree prunes its finished branches and agent worktrees: two scripts in `scripts/` (run by `node`, 24 or later) and the `teardown` in `paseo.json`. The `setup` in `paseo.json` stays the project's own.
+   It also carries branch protection and auto-merge: `scripts/github-config.ts` applies them (`diff`, then `push`, as a repo admin), with the project's `config/github.json` holding the switch (`protect`: `"auto"` protects public repos only, or `true`/`false`) and the required checks. `.github/workflows/auto-merge.yml` merges a PR once those pass; it needs a `GH_TOKEN_AUTO_MERGE` secret and does nothing on a branch with no required checks.
 1. **Shared rules** (`rules/`): workflow and hygiene that apply everywhere: ship via PR, branch hygiene, public-repo hygiene, no hardcoded config, tests with every change, deferring work, delegating, subagent models, the GitHub CLI, shell simplicity, PR feedback.
 2. **Bundles** (`bundles/<name>/`): rules for a stack, taken only by projects that use it (`postgres`, `hub-ui`).
    **Kits** (`kits/<name>/`): files a project opts into, laid out as they sit in the project. `coverage` is the test gate: a CI workflow and a report script, with the numbers in the project's `config/coverage.json`. It needs pnpm, `typecheck` and `test:coverage` scripts, and a v8 or istanbul `coverage/unit/coverage-final.json`.
