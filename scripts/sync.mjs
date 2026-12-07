@@ -1,6 +1,7 @@
-// Copy the shared rules and bundles a project uses into its .claude/rules/, or check them for drift.
+// Copy the standard setup (base/) and the shared rules and bundles a project uses into it, or check them for drift.
 //   node sync.mjs <project dir> [--check]
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+// CLAUDE_RULES_SOURCE overrides the manifest's source, to try a branch of this repo before it merges.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,16 +16,21 @@ if (!existsSync(manifestPath)) {
   process.exit(2);
 }
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-const source = manifest.source ? resolve(manifest.source.replace(/^~/, homedir())) : root;
+const configured = process.env.CLAUDE_RULES_SOURCE ?? manifest.source;
+const source = configured ? resolve(configured.replace(/^~/, homedir())) : root;
+const rulesDir = join(".claude", "rules");
 
-const files = [];
+/** [path in the project, wanted content] */
+const wanted = [];
+const take = (from, to) => wanted.push([to, readFileSync(from, "utf8")]);
+
 for (const name of manifest.rules ?? []) {
   const hit = readdirSync(join(source, "rules")).find((f) => f.replace(/\.(md|mdc)$/, "") === name);
   if (!hit) {
     console.error(`Unknown rule: ${name}`);
     process.exit(2);
   }
-  files.push(join("rules", hit));
+  take(join(source, "rules", hit), join(rulesDir, hit));
 }
 for (const bundle of manifest.bundles ?? []) {
   const dir = join(source, "bundles", bundle);
@@ -32,23 +38,31 @@ for (const bundle of manifest.bundles ?? []) {
     console.error(`Unknown bundle: ${bundle}`);
     process.exit(2);
   }
-  for (const f of readdirSync(dir)) files.push(join("bundles", bundle, f));
+  for (const f of readdirSync(dir)) take(join(dir, f), join(rulesDir, f));
 }
 
-const out = join(project, ".claude", "rules");
+// Every project gets these, listed or not: worktree and branch cleanup on archive.
+for (const f of readdirSync(join(source, "base", "scripts"))) take(join(source, "base", "scripts", f), join("scripts", f));
+
+// paseo.json is shared in part: the teardown is standard, the setup (env files, install) is the project's.
+const paseoPath = join(project, "paseo.json");
+const paseo = existsSync(paseoPath) ? JSON.parse(readFileSync(paseoPath, "utf8")) : {};
+const { teardown } = JSON.parse(readFileSync(join(source, "base", "paseo.json"), "utf8")).worktree;
+if (JSON.stringify(paseo.worktree?.teardown) !== JSON.stringify(teardown)) {
+  const merged = { ...paseo, worktree: { ...paseo.worktree, teardown } };
+  wanted.push(["paseo.json", JSON.stringify(merged, null, 2) + "\n"]);
+}
+
 let drift = 0;
-for (const rel of files) {
-  const from = join(source, rel);
-  const name = rel.split("/").pop();
-  const to = join(out, name);
-  const same = existsSync(to) && readFileSync(from).equals(readFileSync(to));
-  if (same) continue;
+for (const [name, content] of wanted) {
+  const to = join(project, name);
+  if (existsSync(to) && readFileSync(to, "utf8") === content) continue;
   drift++;
   console.log(`${check ? "DIFFERS" : "copied "} ${name}`);
   if (!check) {
-    mkdirSync(out, { recursive: true });
-    copyFileSync(from, to);
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, content);
   }
 }
-console.log(drift ? `${drift} file(s) ${check ? "differ" : "updated"}` : `${files.length} shared file(s) in sync`);
+console.log(drift ? `${drift} file(s) ${check ? "differ" : "updated"}` : "shared files in sync");
 process.exit(check && drift ? 1 : 0);
