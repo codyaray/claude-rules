@@ -1,9 +1,9 @@
-// Copy the standard setup (base/) and the shared rules and bundles a project uses into it, or check them for drift.
+// Copy the standard setup (base/) and the shared rules, bundles and kits a project uses into it, or check them for drift.
 //   node sync.mjs <project dir> [--check]
 // CLAUDE_RULES_SOURCE overrides the manifest's source, to try a branch of this repo before it merges.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -41,8 +41,24 @@ for (const bundle of manifest.bundles ?? []) {
   for (const f of readdirSync(dir)) take(join(dir, f), join(rulesDir, f));
 }
 
-// Every project gets these, listed or not: worktree and branch cleanup on archive.
-for (const f of readdirSync(join(source, "base", "scripts"))) take(join(source, "base", "scripts", f), join("scripts", f));
+// base/ (every project) and each kit are sets of files, laid out as they sit in the project.
+function takeTree(dir, skip = []) {
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const from = join(entry.parentPath, entry.name);
+    const to = relative(dir, from);
+    if (!skip.includes(to)) take(from, to);
+  }
+}
+takeTree(join(source, "base"), ["paseo.json"]);
+for (const kit of manifest.kits ?? []) {
+  const dir = join(source, "kits", kit);
+  if (!existsSync(dir)) {
+    console.error(`Unknown kit: ${kit}`);
+    process.exit(2);
+  }
+  takeTree(dir);
+}
 
 // paseo.json is shared in part: the teardown is standard, the setup (env files, install) is the project's.
 const paseoPath = join(project, "paseo.json");
