@@ -28,7 +28,7 @@ node ~/git/codyaray/dev-kit/scripts/sync.mjs <project>          # copy into <pro
 node ~/git/codyaray/dev-kit/scripts/sync.mjs <project> --check  # report drift, change nothing
 ```
 
-Edit a shared file here, then sync. Don't edit the copies in a project: the check flags them. A rule a project needs to change becomes a project rule under a different name.
+Edit a shared file here. Each project's `Sync dev-kit` workflow picks it up daily (or on demand: `gh workflow run dev-kit-sync.yml`) and opens a PR: rule-only updates merge by themselves, anything else waits as a draft for review. A project needs the manifest, one manual sync to install the workflow, and the `GH_TOKEN_AUTO_MERGE` secret. Don't edit the copies in a project: the check flags them. A rule a project needs to change becomes a project rule under a different name.
 
 ## Adding a rule
 Write it with no project names in it. If it needs project facts (a command, a path), refer to the project rule that holds them. Copy first: a rule moves here once a second project uses it.
