@@ -7,10 +7,10 @@ import { test } from "node:test";
 
 const root = resolve(import.meta.dirname, "..");
 
-function project(paseo) {
+function project(paseo, manifest = {}) {
   const dir = mkdtempSync(join(tmpdir(), "sync-"));
   mkdirSync(join(dir, ".claude"));
-  writeFileSync(join(dir, ".claude", "shared-rules.json"), "{}");
+  writeFileSync(join(dir, ".claude", "shared-rules.json"), JSON.stringify(manifest));
   if (paseo) writeFileSync(join(dir, "paseo.json"), JSON.stringify(paseo));
   return dir;
 }
@@ -38,4 +38,12 @@ test("--check reports drift and writes nothing", () => {
   const dir = project();
   assert.equal(sync(dir, "--check").status, 1);
   assert.ok(!existsSync(join(dir, "paseo.json")));
+});
+
+test("a kit's files land at the same paths in the project", () => {
+  const dir = project(undefined, { kits: ["coverage"] });
+  assert.equal(sync(dir).status, 0);
+  assert.ok(existsSync(join(dir, "scripts", "coverage-report.ts")));
+  assert.ok(existsSync(join(dir, ".github", "workflows", "test.yml")));
+  assert.equal(sync(dir, "--check").status, 0);
 });

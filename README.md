@@ -6,6 +6,7 @@ What every project shares: a standard setup, rules for Claude Code, and optional
 0. **Standard setup** (`base/`): copied into every project that has a manifest. Archiving a Paseo worktree prunes its finished branches and agent worktrees: two scripts in `scripts/` (run by `node`, 24 or later) and the `teardown` in `paseo.json`. The `setup` in `paseo.json` stays the project's own.
 1. **Shared rules** (`rules/`): workflow and hygiene that apply everywhere: ship via PR, branch hygiene, public-repo hygiene, no hardcoded config, tests with every change, deferring work, delegating, subagent models, the GitHub CLI, shell simplicity, PR feedback.
 2. **Bundles** (`bundles/<name>/`): rules for a stack, taken only by projects that use it (`postgres`, `hub-ui`).
+   **Kits** (`kits/<name>/`): files a project opts into, laid out as they sit in the project. `coverage` is the test gate: a CI workflow and a report script, with the numbers in the project's `config/coverage.json`. It needs pnpm, `typecheck` and `test:coverage` scripts, and a v8 or istanbul `coverage/unit/coverage-final.json`.
 3. **Project rules**: stay in the project's own `.claude/rules/`. The shared rules defer to these by name:
    - `project-checks.md`: what to run before a PR.
    - `repo-data.md`: what is private in this project and where its settings live.
@@ -16,7 +17,7 @@ What every project shares: a standard setup, rules for Claude Code, and optional
 A project lists what it takes in `.claude/shared-rules.json`:
 
 ```json
-{ "source": "~/git/codyaray/claude-rules", "rules": ["ship-via-pr", "branch-hygiene"], "bundles": ["postgres"] }
+{ "source": "~/git/codyaray/claude-rules", "rules": ["ship-via-pr", "branch-hygiene"], "bundles": ["postgres"], "kits": ["coverage"] }
 ```
 
 ```
