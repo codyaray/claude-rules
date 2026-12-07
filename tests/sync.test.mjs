@@ -15,7 +15,7 @@ function project(paseo, manifest = {}) {
   return dir;
 }
 const sync = (dir, ...args) =>
-  spawnSync("node", [join(root, "scripts", "sync.mjs"), dir, ...args], { encoding: "utf8", env: { ...process.env, CLAUDE_RULES_SOURCE: root } });
+  spawnSync("node", [join(root, "scripts", "sync.mjs"), dir, ...args], { encoding: "utf8", env: { ...process.env, DEV_KIT_SOURCE: root } });
 const read = (dir) => JSON.parse(readFileSync(join(dir, "paseo.json"), "utf8"));
 
 test("a project with an empty manifest gets the cleanup scripts and teardown", () => {
@@ -24,6 +24,7 @@ test("a project with an empty manifest gets the cleanup scripts and teardown", (
   assert.ok(existsSync(join(dir, "scripts", "prune-branches.ts")));
   assert.ok(existsSync(join(dir, "scripts", "worktree-teardown.ts")));
   assert.ok(existsSync(join(dir, "scripts", "github-config.ts")));
+  assert.ok(existsSync(join(dir, "scripts", "env-sync.ts")));
   assert.ok(existsSync(join(dir, ".github", "workflows", "auto-merge.yml")));
   assert.ok(read(dir).worktree.teardown.length > 0);
   assert.equal(sync(dir, "--check").status, 0);
