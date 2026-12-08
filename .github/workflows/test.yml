@@ -28,3 +28,17 @@ jobs:
       - run: node --test tests/*.test.mjs
 
       - run: node scripts/sync.mjs . --check
+
+      # The shared UI package. Same job, so the required "Test" check covers it.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/ui/package.json
+
+      - run: pnpm install --frozen-lockfile
+        working-directory: packages/ui
+
+      - run: pnpm typecheck
+        working-directory: packages/ui
+
+      - run: pnpm test
+        working-directory: packages/ui
