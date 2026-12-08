@@ -14,13 +14,18 @@ Terms of Service describe (to view the code and to propose changes back through 
 pull request). Nothing here allows running a fork, or any copy of it, as a service
 or product.
 
+Permission for Quill & Cup LLC: Quill & Cup LLC has a perpetual, irrevocable,
+worldwide, royalty-free, non-exclusive license to use, copy, modify, host and
+deploy the packages under packages/ as part of its own products and services.
+This does not let it sell or sublicense them on their own.
+
 Third-party components used by the Software (for example the packages listed in
 the lockfile) remain under their own licenses, which are not changed by this
 notice.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL QUILL & CUP LLC BE
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL CODY RAY BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR ITS USE.
 
